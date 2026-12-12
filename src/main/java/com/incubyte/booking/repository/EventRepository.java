@@ -45,5 +45,5 @@ public interface EventRepository extends JpaRepository<Event, Long> {
             @Param("minPrice") BigDecimal minPrice,
             @Param("maxPrice") BigDecimal maxPrice
     );
-
+    
 }

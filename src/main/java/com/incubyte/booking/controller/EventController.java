@@ -6,8 +6,11 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.format.annotation.DateTimeFormat.ISO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -18,6 +21,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import com.incubyte.booking.dto.CreateEventRequest;
+import com.incubyte.booking.dto.AddSeatsRequest;
+import jakarta.validation.Valid;
 import com.incubyte.booking.entity.Event;
 import com.incubyte.booking.service.EventService;
 
@@ -87,6 +92,46 @@ public class EventController {
         );
 
         return ResponseEntity.ok(events);
+    }
+
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Event> updateEvent(
+            @PathVariable Long id,
+            @RequestBody CreateEventRequest request) {
+
+        Event updatedEvent = new Event();
+
+        updatedEvent.setEventCode(request.getEventCode());
+        updatedEvent.setName(request.getName());
+        updatedEvent.setDescription(request.getDescription());
+        updatedEvent.setVenue(request.getVenue());
+        updatedEvent.setCategory(request.getCategory());
+        updatedEvent.setEventDate(request.getEventDate());
+        updatedEvent.setTicketPrice(request.getTicketPrice());
+        updatedEvent.setTotalSeats(request.getTotalSeats());
+
+        Event result = eventService.updateEvent(id, updatedEvent);
+
+        return ResponseEntity.ok(result);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
+
+        eventService.deleteEvent(id);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/add-seats")
+    public ResponseEntity<Event> addSeats(
+            @PathVariable Long id,
+            @Valid @RequestBody AddSeatsRequest request) {
+
+        Event updatedEvent = eventService.addSeats(id, request.getSeats());
+
+        return ResponseEntity.ok(updatedEvent);
     }
 
 }

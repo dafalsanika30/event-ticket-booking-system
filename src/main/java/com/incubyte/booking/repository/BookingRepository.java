@@ -27,4 +27,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             @Param("bookingId") Long bookingId,
             @Param("userId") Long userId
     );
+
+    boolean existsByEventId(Long eventId);
 }
