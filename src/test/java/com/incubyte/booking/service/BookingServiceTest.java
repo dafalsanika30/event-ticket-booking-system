@@ -21,13 +21,13 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.incubyte.booking.dto.BookingResponse;
 import com.incubyte.booking.entity.Booking;
 import com.incubyte.booking.entity.BookingStatus;
 import com.incubyte.booking.entity.Event;
 import com.incubyte.booking.entity.User;
 import com.incubyte.booking.repository.BookingRepository;
 import com.incubyte.booking.repository.EventRepository;
-
 @ExtendWith(MockitoExtension.class)
 class BookingServiceTest {
 
@@ -60,7 +60,7 @@ class BookingServiceTest {
         when(bookingRepository.save(any(Booking.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        Booking booking = bookingService.bookTickets(1L, user, 2);
+        BookingResponse booking = bookingService.bookTickets(1L, user, 2);
 
         assertNotNull(booking);
         assertEquals(2, booking.getTickets());
@@ -208,7 +208,7 @@ class BookingServiceTest {
         when(bookingRepository.save(any(Booking.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        Booking booking = bookingService.bookTickets(1L, user, 2);
+        BookingResponse booking = bookingService.bookTickets(1L, user, 2);
 
         event.setTicketPrice(new BigDecimal("800.00"));
 
@@ -343,36 +343,58 @@ class BookingServiceTest {
         verify(bookingRepository, never()).save(any(Booking.class));
     }
 
-    @Test
-    void shouldReturnBookingsForSpecificUser() {
+    
+@Test
+void shouldReturnBookingsForSpecificUser() {
 
-        // Arrange
-        User user = new User();
-        user.setId(1L);
+    // Arrange
+    Long userId = 1L;
 
-        Booking booking1 = new Booking();
-        booking1.setId(1L);
-        booking1.setUser(user);
-        booking1.setTickets(2);
-        booking1.setStatus(BookingStatus.CONFIRMED);
+    User user = new User();
+    user.setId(userId);
 
-        Booking booking2 = new Booking();
-        booking2.setId(2L);
-        booking2.setUser(user);
-        booking2.setTickets(3);
-        booking2.setStatus(BookingStatus.CONFIRMED);
+    Event event = new Event();
+    event.setId(10L);
+    event.setName("Java Developer Conference");
 
-        when(bookingRepository.findByUserId(1L))
-                .thenReturn(List.of(booking1, booking2));
+    Booking booking1 = new Booking();
+    booking1.setId(1L);
+    booking1.setUser(user);
+    booking1.setEvent(event);
+    booking1.setTickets(2);
+    booking1.setTotalPrice(new BigDecimal("1000.00"));
+    booking1.setBookedAt(LocalDateTime.now());
+    booking1.setStatus(BookingStatus.CONFIRMED);
 
-        // Act
-        List<Booking> bookings = bookingService.getMyBookings(1L);
+    Booking booking2 = new Booking();
+    booking2.setId(2L);
+    booking2.setUser(user);
+    booking2.setEvent(event);
+    booking2.setTickets(3);
+    booking2.setTotalPrice(new BigDecimal("1500.00"));
+    booking2.setBookedAt(LocalDateTime.now());
+    booking2.setStatus(BookingStatus.CONFIRMED);
 
-        // Assert
-        assertEquals(2, bookings.size());
-        assertEquals(1L, bookings.get(0).getId());
-        assertEquals(2L, bookings.get(1).getId());
+    when(bookingRepository.findByUserId(userId))
+            .thenReturn(List.of(booking1, booking2));
 
-        verify(bookingRepository, times(1)).findByUserId(1L);
-    }
+    // Act
+    List<BookingResponse> result = bookingService.getMyBookings(userId);
+
+    // Assert
+    assertEquals(2, result.size());
+
+    assertEquals(1L, result.get(0).getId());
+    assertEquals(10L, result.get(0).getEventId());
+    assertEquals("Java Developer Conference", result.get(0).getEventName());
+    assertEquals(2, result.get(0).getTickets());
+    assertEquals(new BigDecimal("1000.00"), result.get(0).getTotalPrice());
+    assertEquals(BookingStatus.CONFIRMED, result.get(0).getStatus());
+
+    assertEquals(2L, result.get(1).getId());
+    assertEquals(3, result.get(1).getTickets());
+
+    verify(bookingRepository, times(1)).findByUserId(userId);
+}
+
 }

@@ -3,10 +3,17 @@ package com.incubyte.booking.controller;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
+import com.incubyte.booking.config.AuthenticatedUser;
 import com.incubyte.booking.dto.BookTicketsRequest;
-import com.incubyte.booking.entity.Booking;
+import com.incubyte.booking.dto.BookingResponse;
 import com.incubyte.booking.entity.User;
 import com.incubyte.booking.service.BookingService;
 
@@ -21,40 +28,35 @@ public class BookingController {
     private final BookingService bookingService;
 
     @PostMapping("/events/{id}/book")
-    public ResponseEntity<Booking> bookTickets(
+    public ResponseEntity<BookingResponse> bookTickets(
             @PathVariable Long id,
-            @Valid @RequestBody BookTicketsRequest request) {
+            @Valid @RequestBody BookTicketsRequest request,
+            @AuthenticationPrincipal AuthenticatedUser authenticatedUser) {
 
-        // Temporary user until JWT authentication is implemented
         User user = new User();
-        user.setId(1L);
+        user.setId(authenticatedUser.id());
 
-        Booking booking = bookingService.bookTickets(
-                id, user, request.getTickets()
-        );
+        BookingResponse bookingResponse =
+        bookingService.bookTickets(id, user, request.getTickets());
 
-        return ResponseEntity.status(201).body(booking);
+        return ResponseEntity.status(201).body(bookingResponse);
     }
 
     @GetMapping("/bookings/me")
-    public ResponseEntity<List<Booking>> getMyBookings() {
-
-        // Temporary user until JWT authentication is implemented
-        Long userId = 1L;
+    public ResponseEntity<List<BookingResponse>> getMyBookings(
+            @AuthenticationPrincipal AuthenticatedUser authenticatedUser) {
 
         return ResponseEntity.ok(
-                bookingService.getMyBookings(userId)
+                bookingService.getMyBookings(authenticatedUser.id())
         );
     }
 
     @PostMapping("/bookings/{id}/cancel")
     public ResponseEntity<Void> cancelBooking(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            @AuthenticationPrincipal AuthenticatedUser authenticatedUser) {
 
-        // Temporary user until JWT authentication is implemented
-        Long userId = 1L;
-
-        bookingService.cancelBooking(id, userId);
+        bookingService.cancelBooking(id, authenticatedUser.id());
 
         return ResponseEntity.noContent().build();
     }

@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.incubyte.booking.dto.BookingResponse;
 import com.incubyte.booking.entity.Booking;
 import com.incubyte.booking.entity.BookingStatus;
 import com.incubyte.booking.entity.Event;
@@ -24,7 +25,7 @@ public class BookingService {
     private final EventRepository eventRepository;
 
     @Transactional
-    public Booking bookTickets(Long eventId, User user, int tickets) {
+    public BookingResponse bookTickets(Long eventId, User user, int tickets) {
 
     // 1. Validate ticket count
     if (tickets < 1) {
@@ -62,7 +63,8 @@ public class BookingService {
     booking.setStatus(BookingStatus.CONFIRMED);
 
     // 8. Save booking
-    return bookingRepository.save(booking);
+    Booking savedBooking = bookingRepository.save(booking);
+    return toBookingResponse(savedBooking);
     }
 
    
@@ -92,8 +94,23 @@ public class BookingService {
     }
 
     @Transactional(readOnly = true)
-    public List<Booking> getMyBookings(Long userId) {
-        return bookingRepository.findByUserId(userId);
+    public List<BookingResponse> getMyBookings(Long userId) {
+        return bookingRepository.findByUserId(userId)
+                .stream()
+                .map(this::toBookingResponse)
+                .toList();
+    }
+
+    private BookingResponse toBookingResponse(Booking booking) {
+        return new BookingResponse(
+                booking.getId(),
+                booking.getEvent().getId(),
+                booking.getEvent().getName(),
+                booking.getTickets(),
+                booking.getTotalPrice(),
+                booking.getBookedAt(),
+                booking.getStatus()
+        );
     }
 
 }
