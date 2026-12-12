@@ -3,6 +3,7 @@ package com.incubyte.booking.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -163,5 +164,24 @@ class EventServiceTest {
         );
 
         verify(eventRepository, never()).save(any(Event.class));
+    }
+    
+    @Test
+    void shouldReturnUpcomingEvents() {
+
+        Event event = new Event();
+        event.setEventCode("JAVA2027");
+        event.setName("Java Developer Conference");
+
+        when(eventRepository.findByEventDateAfterOrderByEventDateAsc(any()))
+                .thenReturn(List.of(event));
+
+        List<Event> result = eventService.getUpcomingEvents();
+
+        assertEquals(1, result.size());
+        assertEquals("JAVA2027", result.get(0).getEventCode());
+
+        verify(eventRepository)
+                .findByEventDateAfterOrderByEventDateAsc(any());
     }
 }

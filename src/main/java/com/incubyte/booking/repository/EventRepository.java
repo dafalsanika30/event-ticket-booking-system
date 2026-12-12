@@ -1,5 +1,7 @@
 package com.incubyte.booking.repository;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -17,4 +19,6 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     @Query("SELECT e FROM Event e WHERE e.id = :eventId")
     Optional<Event> findByIdForUpdate(@Param("eventId") Long eventId);
     boolean existsByEventCode(String eventCode);
+    List<Event> findByEventDateAfterOrderByEventDateAsc(
+        LocalDateTime currentDateTime);
 }

@@ -3,6 +3,7 @@ package com.incubyte.booking.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 
@@ -60,4 +61,10 @@ public class EventService {
     private boolean isBlank(String value) {
         return value == null || value.isBlank();
     }
+
+    public List<Event> getUpcomingEvents() {
+    return eventRepository.findByEventDateAfterOrderByEventDateAsc(
+            LocalDateTime.now()
+    );
+}
 }

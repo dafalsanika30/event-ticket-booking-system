@@ -1,13 +1,16 @@
 
 package com.incubyte.booking.controller;
 
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
+import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
 import com.incubyte.booking.dto.CreateEventRequest;
 import com.incubyte.booking.entity.Event;
 import com.incubyte.booking.service.EventService;
@@ -39,5 +42,12 @@ public class EventController {
         Event savedEvent = eventService.createEvent(event);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(savedEvent);
+    }
+    @GetMapping
+    public ResponseEntity<List<Event>> getUpcomingEvents() {
+
+        List<Event> events = eventService.getUpcomingEvents();
+
+        return ResponseEntity.ok(events);
     }
 }
