@@ -1,0 +1,43 @@
+
+package com.incubyte.booking.controller;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.incubyte.booking.dto.CreateEventRequest;
+import com.incubyte.booking.entity.Event;
+import com.incubyte.booking.service.EventService;
+
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@RequestMapping("/api/events")
+@RequiredArgsConstructor
+public class EventController {
+
+    private final EventService eventService;
+
+    @PostMapping
+    public ResponseEntity<Event> createEvent(
+            @RequestBody CreateEventRequest request) {
+
+        Event event = new Event();
+
+        event.setEventCode(request.getEventCode());
+        event.setName(request.getName());
+        event.setDescription(request.getDescription());
+        event.setVenue(request.getVenue());
+        event.setCategory(request.getCategory());
+        event.setEventDate(request.getEventDate());
+        event.setTicketPrice(request.getTicketPrice());
+        event.setTotalSeats(request.getTotalSeats());
+
+        Event savedEvent = eventService.createEvent(event);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedEvent);
+    }
+}
