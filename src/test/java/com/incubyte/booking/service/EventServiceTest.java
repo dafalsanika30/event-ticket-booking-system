@@ -4,9 +4,6 @@ package com.incubyte.booking.service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
-
-import static org.mockito.Mockito.*;
-import static org.junit.jupiter.api.Assertions.*;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -248,7 +245,7 @@ class EventServiceTest {
         updatedEvent.setTicketPrice(BigDecimal.valueOf(500));
         updatedEvent.setTotalSeats(120);
 
-        when(eventRepository.findById(1L))
+        when(eventRepository.findByIdForUpdate(1L))
                 .thenReturn(java.util.Optional.of(existingEvent));
 
         when(eventRepository.existsByEventCode("JAVA2028"))
@@ -271,42 +268,43 @@ class EventServiceTest {
 
     
     @Test
-    void shouldRejectUpdateWhenEventCodeAlreadyExists() {
+void shouldRejectUpdateWhenEventCodeAlreadyExists() {
 
-        Event existingEvent = new Event();
-        existingEvent.setEventCode("JAVA2027");
-        existingEvent.setName("Old Java Conference");
-        existingEvent.setVenue("Mumbai");
-        existingEvent.setCategory("Technology");
-        existingEvent.setEventDate(LocalDateTime.now().plusDays(30));
-        existingEvent.setTicketPrice(BigDecimal.valueOf(300));
-        existingEvent.setTotalSeats(100);
-        existingEvent.setAvailableSeats(100);
+    Event existingEvent = new Event();
+    existingEvent.setId(1L);
+    existingEvent.setEventCode("JAVA2027");
+    existingEvent.setName("Old Java Conference");
+    existingEvent.setVenue("Mumbai");
+    existingEvent.setCategory("Technology");
+    existingEvent.setEventDate(LocalDateTime.now().plusDays(30));
+    existingEvent.setTicketPrice(BigDecimal.valueOf(300));
+    existingEvent.setTotalSeats(100);
+    existingEvent.setAvailableSeats(100);
 
-        Event updatedEvent = new Event();
-        updatedEvent.setEventCode("JAVA2028");
-        updatedEvent.setName("Updated Java Conference");
-        updatedEvent.setVenue("Pune");
-        updatedEvent.setCategory("Technology");
-        updatedEvent.setEventDate(LocalDateTime.now().plusDays(60));
-        updatedEvent.setTicketPrice(BigDecimal.valueOf(500));
-        updatedEvent.setTotalSeats(120);
+    Event updatedEvent = new Event();
+    updatedEvent.setEventCode("JAVA2028");
+    updatedEvent.setName("Updated Java Conference");
+    updatedEvent.setVenue("Pune");
+    updatedEvent.setCategory("Technology");
+    updatedEvent.setEventDate(LocalDateTime.now().plusDays(60));
+    updatedEvent.setTicketPrice(BigDecimal.valueOf(500));
+    updatedEvent.setTotalSeats(120);
 
-        when(eventRepository.findById(1L))
-                .thenReturn(java.util.Optional.of(existingEvent));
+    when(eventRepository.findByIdForUpdate(1L))
+            .thenReturn(Optional.of(existingEvent));
 
-        when(eventRepository.existsByEventCode("JAVA2028"))
-                .thenReturn(true);
+    when(eventRepository.existsByEventCode("JAVA2028"))
+            .thenReturn(true);
 
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> eventService.updateEvent(1L, updatedEvent)
-        );
+    IllegalArgumentException exception = assertThrows(
+            IllegalArgumentException.class,
+            () -> eventService.updateEvent(1L, updatedEvent)
+    );
 
-        assertEquals("Event code already exists", exception.getMessage());
+    assertEquals("Event code already exists", exception.getMessage());
 
-        verify(eventRepository, never()).save(any(Event.class));
-    }
+    verify(eventRepository, never()).save(any(Event.class));
+}
 
 @Test
 void shouldRejectUpdateWhenTotalSeatsAreLessThanBookedSeats() {
@@ -325,7 +323,7 @@ void shouldRejectUpdateWhenTotalSeatsAreLessThanBookedSeats() {
     updatedEvent.setTicketPrice(BigDecimal.valueOf(500));
     updatedEvent.setTotalSeats(20);
 
-    when(eventRepository.findById(1L))
+    when(eventRepository.findByIdForUpdate(1L))
             .thenReturn(java.util.Optional.of(existingEvent));
 
     IllegalArgumentException exception = assertThrows(
@@ -346,7 +344,7 @@ void shouldRejectUpdateWhenEventDoesNotExist() {
 
     Event updatedEvent = new Event();
 
-    when(eventRepository.findById(1L))
+    when(eventRepository.findByIdForUpdate(1L))
             .thenReturn(java.util.Optional.empty());
 
     IllegalArgumentException exception = assertThrows(

@@ -88,7 +88,7 @@ public class EventService {
 
     public Event updateEvent(Long eventId, Event updatedEvent) {
 
-        Event existingEvent = eventRepository.findById(eventId)
+        Event existingEvent = eventRepository.findByIdForUpdate(eventId)
                 .orElseThrow(() ->
                         new IllegalArgumentException("Event not found")
                 );
