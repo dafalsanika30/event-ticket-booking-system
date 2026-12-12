@@ -165,7 +165,7 @@ class EventServiceTest {
 
         verify(eventRepository, never()).save(any(Event.class));
     }
-    
+
     @Test
     void shouldReturnUpcomingEvents() {
 
@@ -184,4 +184,37 @@ class EventServiceTest {
         verify(eventRepository)
                 .findByEventDateAfterOrderByEventDateAsc(any());
     }
+
+
+    @Test
+    void shouldSearchEventsUsingAllFilters() {
+
+        String name = "Java";
+        String venue = "Pune";
+        String category = "Technology";
+        LocalDateTime startDate = LocalDateTime.of(2027, 1, 1, 0, 0);
+        LocalDateTime endDate = LocalDateTime.of(2027, 12, 31, 23, 59);
+        BigDecimal minPrice = BigDecimal.valueOf(200);
+        BigDecimal maxPrice = BigDecimal.valueOf(1000);
+
+        Event event = new Event();
+        event.setEventCode("JAVA2027");
+        event.setName("Java Developer Conference");
+
+        when(eventRepository.searchEvents(
+                name, venue, category, startDate, endDate, minPrice, maxPrice
+        )).thenReturn(List.of(event));
+
+        List<Event> result = eventService.searchEvents(
+                name, venue, category, startDate, endDate, minPrice, maxPrice
+        );
+
+        assertEquals(1, result.size());
+        assertEquals("JAVA2027", result.get(0).getEventCode());
+
+        verify(eventRepository).searchEvents(
+                name, venue, category, startDate, endDate, minPrice, maxPrice
+        );
+    }
+
 }

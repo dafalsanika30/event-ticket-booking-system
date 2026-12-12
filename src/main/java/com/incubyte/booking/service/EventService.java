@@ -63,8 +63,24 @@ public class EventService {
     }
 
     public List<Event> getUpcomingEvents() {
-    return eventRepository.findByEventDateAfterOrderByEventDateAsc(
-            LocalDateTime.now()
-    );
-}
+        return eventRepository.findByEventDateAfterOrderByEventDateAsc(LocalDateTime.now());
+    }
+
+
+    public List<Event> searchEvents(
+            String name,
+            String venue,
+            String category,
+            LocalDateTime startDate,
+            LocalDateTime endDate,
+            BigDecimal minPrice,
+            BigDecimal maxPrice
+    ) {
+        return eventRepository.searchEvents(
+                name, venue, category,
+                startDate, endDate,
+                minPrice, maxPrice
+        );
+    }
+
 }

@@ -2,15 +2,21 @@
 package com.incubyte.booking.controller;
 
 
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.format.annotation.DateTimeFormat.ISO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
-import org.springframework.web.bind.annotation.GetMapping;
+
 import com.incubyte.booking.dto.CreateEventRequest;
 import com.incubyte.booking.entity.Event;
 import com.incubyte.booking.service.EventService;
@@ -50,4 +56,37 @@ public class EventController {
 
         return ResponseEntity.ok(events);
     }
+
+    @GetMapping("/search")
+    public ResponseEntity<List<Event>> searchEvents(
+
+            @RequestParam(required = false) String name,
+
+            @RequestParam(required = false) String venue,
+
+            @RequestParam(required = false) String category,
+
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = ISO.DATE_TIME)
+            LocalDateTime startDate,
+
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = ISO.DATE_TIME)
+            LocalDateTime endDate,
+
+            @RequestParam(required = false) BigDecimal minPrice,
+
+            @RequestParam(required = false) BigDecimal maxPrice
+
+    ) {
+
+        List<Event> events = eventService.searchEvents(
+                name, venue, category,
+                startDate, endDate,
+                minPrice, maxPrice
+        );
+
+        return ResponseEntity.ok(events);
+    }
+
 }
