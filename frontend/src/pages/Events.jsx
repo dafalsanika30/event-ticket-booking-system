@@ -2,9 +2,11 @@
 import { useEffect, useState } from 'react'
 import api from '../services/api'
 import { useAuth } from '../context/AuthContext'
+import { useNavigate } from 'react-router-dom'
 
 function Events() {
   const { user, logout } = useAuth()
+  const navigate = useNavigate()
 
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
@@ -16,12 +18,18 @@ function Events() {
   const [maxPrice, setMaxPrice] = useState('')
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
+  const [bookingQuantities, setBookingQuantities] = useState({})
+  const [bookingLoadingId, setBookingLoadingId] = useState(null)
+  const [bookingFeedback, setBookingFeedback] = useState({})
+  const [refreshKey, setRefreshKey] = useState(0)
   
     useEffect(() => {
     const controller = new AbortController()
 
     const timer = setTimeout(async () => {
-        setLoading(true)
+        if (refreshKey === 0) {
+            setLoading(true)
+        }
         setError('')
 
         try {
@@ -61,8 +69,61 @@ function Events() {
             clearTimeout(timer)
             controller.abort()
         }
-    }, [search, category, venue, minPrice, maxPrice,startDate,endDate])
+    }, [search, category, venue, minPrice, maxPrice,startDate,endDate,refreshKey])
 
+    const handleBook = async (event) => {
+    const tickets = Number(bookingQuantities[event.id] || 1)
+
+    if (!Number.isInteger(tickets) || tickets < 1) {
+        setBookingFeedback(prev => ({
+        ...prev,
+        [event.id]: { type: 'error', message: 'Please select at least 1 ticket.' }
+        }))
+        return
+    }
+
+    if (tickets > event.availableSeats) {
+        setBookingFeedback(prev => ({
+        ...prev,
+        [event.id]: { type: 'error', message: 'Not enough seats available.' }
+        }))
+        return
+    }
+
+    setBookingLoadingId(event.id)
+
+    setBookingFeedback(prev => ({
+        ...prev,
+        [event.id]: null
+    }))
+
+    try {
+        await api.post(`/events/${event.id}/book`, {
+        tickets: tickets
+        })
+
+        setBookingFeedback(prev => ({
+        ...prev,
+        [event.id]: {
+            type: 'success',
+            message: `${tickets} ticket(s) booked successfully!`
+        }
+        }))
+
+        setRefreshKey(prev => prev + 1)
+
+    } catch (err) {
+        setBookingFeedback(prev => ({
+        ...prev,
+        [event.id]: {
+            type: 'error',
+            message: err.response?.data?.message || 'Unable to book tickets.'
+        }
+        }))
+    } finally {
+        setBookingLoadingId(null)
+    }
+    }
 
   
 
@@ -78,6 +139,13 @@ function Events() {
           <span className="text-slate-300">
             Hello, {user?.name}
           </span>
+
+          <button
+            onClick={() => navigate('/bookings')}
+            className="text-slate-300 hover:text-white transition"
+            >
+            My Bookings
+          </button>
 
           <button
             onClick={logout}
@@ -210,13 +278,25 @@ function Events() {
                       {event.venue}
                     </p>
 
-                    <p className="text-slate-400 text-sm mb-4">
-                    {new Date(event.eventDate).toLocaleDateString('en-GB', {
-                        day: '2-digit',
-                        month: '2-digit',
-                        year: 'numeric',
-                    }).replaceAll('/', '-')}
+                    <p className="text-slate-400 text-sm mt-2">
+                     {event.description || 'No description available.'}
                     </p>
+
+                    <div className="mt-3 space-y-1">
+                    <p className="text-slate-400 text-sm">
+                        <span className="text-purple-400">Date:</span>{' '}
+                        {new Date(event.eventDate).toLocaleDateString('en-GB')}
+                    </p>
+
+                    <p className="text-slate-400 text-sm">
+                        <span className="text-purple-400">Time:</span>{' '}
+                        {new Date(event.eventDate).toLocaleTimeString('en-IN', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: true,
+                        })}
+                    </p>
+                    </div>
 
                     <div className="flex justify-between items-center border-t border-slate-800 pt-4">
                       <span className="text-lg font-bold">
@@ -227,6 +307,64 @@ function Events() {
                         {event.availableSeats} seats left
                       </span>
                     </div>
+
+                    {/* Ticket Quantity */}
+                    <div className="mt-5">
+                        <label className="block text-sm text-slate-400 mb-2">
+                            Number of tickets
+                        </label>
+
+                        <input
+                            type="number"
+                            min="1"
+                            max={event.availableSeats}
+                            value={bookingQuantities[event.id] || 1}
+                            disabled={
+                            event.availableSeats === 0 ||
+                            new Date(event.eventDate).getTime() <= Date.now()
+                            }
+                            onChange={(e) => {
+                            setBookingQuantities(prev => ({
+                                ...prev,
+                                [event.id]: e.target.value
+                            }))
+                            }}
+                            className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 outline-none focus:border-purple-500 disabled:opacity-50"
+                        />
+                    </div>
+
+                    {/* Booking Feedback */}
+                    {bookingFeedback[event.id] && (
+                    <p className={`text-sm mt-3 ${
+                        bookingFeedback[event.id].type === 'success'
+                        ? 'text-green-400'
+                        : 'text-red-400'
+                    }`}>
+                        {bookingFeedback[event.id].message}
+                    </p>
+                    )}
+
+                    {/* Book Button */}
+                    <button
+                    type="button"
+                    onClick={() => handleBook(event)}
+                    disabled={
+                        event.availableSeats === 0 ||
+                        new Date(event.eventDate).getTime() <= Date.now() ||
+                        bookingLoadingId === event.id
+                    }
+                    className="w-full mt-4 bg-purple-600 hover:bg-purple-700 disabled:bg-slate-700 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-semibold py-3 rounded-xl transition"
+                    >
+                    {bookingLoadingId === event.id
+                        ? 'Booking...'
+                        : event.availableSeats === 0
+                        ? 'Sold Out'
+                        : new Date(event.eventDate).getTime() <= Date.now()
+                            ? 'Event Started'
+                            : 'Book Tickets'
+                    }
+                    </button>
+
                   </div>
                 ))}
 

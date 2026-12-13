@@ -6,6 +6,8 @@ import Register from './pages/Register'
 import ProtectedRoute from './components/ProtectedRoute'
 import Events from './pages/Events'
 import MyBookings from './pages/MyBookings'
+import AdminDashboard from './pages/AdminDashboard'
+import AdminEvents from './pages/AdminEvents'
 
 function App() {
   return (
@@ -30,7 +32,16 @@ function App() {
           path="/admin"
           element={
             <ProtectedRoute adminOnly>
-              <div>Admin Dashboard - Coming Soon</div>
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/events"
+          element={
+            <ProtectedRoute adminOnly>
+              <AdminEvents />
             </ProtectedRoute>
           }
         />

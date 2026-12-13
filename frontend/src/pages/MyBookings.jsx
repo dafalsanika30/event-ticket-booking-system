@@ -121,7 +121,13 @@ function MyBookings() {
         ) : (
           <div className="grid gap-5">
 
-            {bookings.map((booking) => (
+            {[...bookings]
+                .sort((a, b) => {
+                    if (a.status === 'CONFIRMED' && b.status === 'CANCELLED') return -1
+                    if (a.status === 'CANCELLED' && b.status === 'CONFIRMED') return 1
+                    return 0
+                })
+                .map((booking) => (
               <div
                 key={booking.id}
                 className="bg-slate-900 border border-slate-800 rounded-2xl p-6"
