@@ -11,6 +11,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 
 @Configuration
@@ -60,14 +61,18 @@ public class SecurityConfig {
             )
 
             .exceptionHandling(exceptions -> exceptions
-                .authenticationEntryPoint((request, response, exception) -> {
-                    exception.printStackTrace();
-                    response.sendError(401, "Authentication required");
-                })
-                .accessDeniedHandler((request, response, exception) -> {
-                    exception.printStackTrace();
-                    response.sendError(403, "Access denied");
-                })
+                .authenticationEntryPoint((request, response, exception) ->
+                    response.sendError(
+                        HttpServletResponse.SC_UNAUTHORIZED,
+                        "Authentication required"
+                    )
+                )
+                .accessDeniedHandler((request, response, exception) ->
+                    response.sendError(
+                        HttpServletResponse.SC_FORBIDDEN,
+                        "Access denied"
+                    )
+                )
             )
 
             .addFilterBefore(
