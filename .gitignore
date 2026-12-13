@@ -2,6 +2,7 @@
 booking-api/target/
 booking-api/application-local.properties
 booking-api/.env
+booking-api/src/main/resources/application.properties
 
 # Frontend
 frontend/node_modules/
