@@ -8,6 +8,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.incubyte.booking.dto.EventResponse;
 import com.incubyte.booking.entity.Event;
 import com.incubyte.booking.repository.BookingRepository;
 import com.incubyte.booking.repository.EventRepository;
@@ -85,7 +86,7 @@ public class EventService {
         );
     }
 
-
+   @Transactional
     public Event updateEvent(Long eventId, Event updatedEvent) {
 
         Event existingEvent = eventRepository.findByIdForUpdate(eventId)
@@ -190,4 +191,59 @@ public class EventService {
 
         return eventRepository.save(event);
     }
+
+    private EventResponse toEventResponse(Event event) {
+        return new EventResponse(
+                event.getId(),
+                event.getEventCode(),
+                event.getName(),
+                event.getDescription(),
+                event.getVenue(),
+                event.getCategory(),
+                event.getEventDate(),
+                event.getTicketPrice(),
+                event.getTotalSeats(),
+                event.getAvailableSeats()
+        );
+        }
+
+        public EventResponse createEventResponse(Event event) {
+        return toEventResponse(createEvent(event));
+        }
+
+        public List<EventResponse> getUpcomingEventResponses() {
+        return getUpcomingEvents()
+                .stream()
+                .map(this::toEventResponse)
+                .toList();
+        }
+
+        public List<EventResponse> searchEventResponses(
+                String name,
+                String venue,
+                String category,
+                LocalDateTime startDate,
+                LocalDateTime endDate,
+                BigDecimal minPrice,
+                BigDecimal maxPrice) {
+
+        return searchEvents(
+                name, venue, category,
+                startDate, endDate,
+                minPrice, maxPrice
+        ).stream()
+                .map(this::toEventResponse)
+                .toList();
+        }
+
+        
+        @Transactional
+        public EventResponse updateEventResponse(Long eventId, Event updatedEvent) {
+        return toEventResponse(updateEvent(eventId, updatedEvent));
+        }
+
+        @Transactional
+        public EventResponse addSeatsResponse(Long eventId, int seats) {
+        return toEventResponse(addSeats(eventId, seats));
+        }
 }

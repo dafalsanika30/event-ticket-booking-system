@@ -1,6 +1,9 @@
 
 package com.incubyte.booking.controller;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.format.annotation.DateTimeFormat.ISO;
@@ -16,16 +19,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.List;
-
-import com.incubyte.booking.dto.CreateEventRequest;
 import com.incubyte.booking.dto.AddSeatsRequest;
-import jakarta.validation.Valid;
+import com.incubyte.booking.dto.CreateEventRequest;
+import com.incubyte.booking.dto.EventResponse;
 import com.incubyte.booking.entity.Event;
 import com.incubyte.booking.service.EventService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -36,56 +36,37 @@ public class EventController {
     private final EventService eventService;
 
     @PostMapping
-    public ResponseEntity<Event> createEvent(
-            @RequestBody CreateEventRequest request) {
+    public ResponseEntity<EventResponse> createEvent(
+            @Valid @RequestBody CreateEventRequest request) {
 
-        Event event = new Event();
+        Event event = mapToEvent(request);
 
-        event.setEventCode(request.getEventCode());
-        event.setName(request.getName());
-        event.setDescription(request.getDescription());
-        event.setVenue(request.getVenue());
-        event.setCategory(request.getCategory());
-        event.setEventDate(request.getEventDate());
-        event.setTicketPrice(request.getTicketPrice());
-        event.setTotalSeats(request.getTotalSeats());
-
-        Event savedEvent = eventService.createEvent(event);
+        EventResponse savedEvent = eventService.createEventResponse(event);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(savedEvent);
     }
+
     @GetMapping
-    public ResponseEntity<List<Event>> getUpcomingEvents() {
+    public ResponseEntity<List<EventResponse>> getUpcomingEvents() {
 
-        List<Event> events = eventService.getUpcomingEvents();
-
-        return ResponseEntity.ok(events);
+        return ResponseEntity.ok(
+                eventService.getUpcomingEventResponses()
+        );
     }
 
     @GetMapping("/search")
-    public ResponseEntity<List<Event>> searchEvents(
-
+    public ResponseEntity<List<EventResponse>> searchEvents(
             @RequestParam(required = false) String name,
-
             @RequestParam(required = false) String venue,
-
             @RequestParam(required = false) String category,
-
             @RequestParam(required = false)
-            @DateTimeFormat(iso = ISO.DATE_TIME)
-            LocalDateTime startDate,
-
+            @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime startDate,
             @RequestParam(required = false)
-            @DateTimeFormat(iso = ISO.DATE_TIME)
-            LocalDateTime endDate,
-
+            @DateTimeFormat(iso = ISO.DATE_TIME) LocalDateTime endDate,
             @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice) {
 
-            @RequestParam(required = false) BigDecimal maxPrice
-
-    ) {
-
-        List<Event> events = eventService.searchEvents(
+        List<EventResponse> events = eventService.searchEventResponses(
                 name, venue, category,
                 startDate, endDate,
                 minPrice, maxPrice
@@ -94,24 +75,15 @@ public class EventController {
         return ResponseEntity.ok(events);
     }
 
-
     @PutMapping("/{id}")
-    public ResponseEntity<Event> updateEvent(
+    public ResponseEntity<EventResponse> updateEvent(
             @PathVariable Long id,
-            @RequestBody CreateEventRequest request) {
+            @Valid @RequestBody CreateEventRequest request) {
 
-        Event updatedEvent = new Event();
+        Event updatedEvent = mapToEvent(request);
 
-        updatedEvent.setEventCode(request.getEventCode());
-        updatedEvent.setName(request.getName());
-        updatedEvent.setDescription(request.getDescription());
-        updatedEvent.setVenue(request.getVenue());
-        updatedEvent.setCategory(request.getCategory());
-        updatedEvent.setEventDate(request.getEventDate());
-        updatedEvent.setTicketPrice(request.getTicketPrice());
-        updatedEvent.setTotalSeats(request.getTotalSeats());
-
-        Event result = eventService.updateEvent(id, updatedEvent);
+        EventResponse result =
+                eventService.updateEventResponse(id, updatedEvent);
 
         return ResponseEntity.ok(result);
     }
@@ -125,13 +97,29 @@ public class EventController {
     }
 
     @PostMapping("/{id}/add-seats")
-    public ResponseEntity<Event> addSeats(
+    public ResponseEntity<EventResponse> addSeats(
             @PathVariable Long id,
             @Valid @RequestBody AddSeatsRequest request) {
 
-        Event updatedEvent = eventService.addSeats(id, request.getSeats());
+        EventResponse updatedEvent =
+                eventService.addSeatsResponse(id, request.getSeats());
 
         return ResponseEntity.ok(updatedEvent);
     }
 
+    private Event mapToEvent(CreateEventRequest request) {
+
+        Event event = new Event();
+
+        event.setEventCode(request.getEventCode());
+        event.setName(request.getName());
+        event.setDescription(request.getDescription());
+        event.setVenue(request.getVenue());
+        event.setCategory(request.getCategory());
+        event.setEventDate(request.getEventDate());
+        event.setTicketPrice(request.getTicketPrice());
+        event.setTotalSeats(request.getTotalSeats());
+
+        return event;
+    }
 }
